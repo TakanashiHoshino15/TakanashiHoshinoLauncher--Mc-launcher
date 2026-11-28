@@ -1,0 +1,44 @@
+Takanashi Hoshino Launcher（THL）0.6.6 开发版 · Windows x64
+
+一、解压与启动
+
+1. 将整个 ZIP 解压到想长期使用的位置，再打开其中的 THL 文件夹。
+2. 双击 THL.Desktop.exe。请保留旁边的 service 文件夹；仅复制 EXE 无法运行。
+3. 本包已包含 .NET 运行环境；界面还需要 Windows WebView2 Runtime。
+4. 请勿从 ZIP 预览窗口直接运行。若移动 THL 文件夹，建议在首次安装游戏前完成。
+
+二、游戏文件与本机数据
+
+默认情况下，游戏、依赖、资源和 Java 运行环境存放在 THL 文件夹的同级目录
+“.minecraft”中。例如 D:\Games\THL\THL.Desktop.exe 对应 D:\Games\.minecraft。
+如需使用已有的 .minecraft，可在 THL.Desktop.exe 旁创建 launcher-config.json：
+
+{
+  "gameRoot": "D:\\Games\\.minecraft"
+}
+
+将示例路径改成你电脑上的绝对路径；JSON 中的反斜杠须写成两个。
+THL 自身的账户、实例列表、设置、安装任务与日志保存在 service\data。
+升级时请先退出启动器并备份 service\data，再用新版程序文件替换旧版。
+不要把 service\data 上传到公开仓库或发给别人，其中可能有账号授权状态。
+
+三、使用范围
+
+“版本下载”可搜索官方 Java 版目录，选择原版或兼容的加载器安装。
+取消勾选“正版启动”并选择本地离线名称后，可启动本机已安装的实例。
+本地离线名称不代表 Minecraft 所有权，也不能用于通过正版服务器验证。
+勾选“正版启动”需要在账户页配置 THL 的微软应用客户端 ID，完成官方授权，
+并使用拥有 Minecraft Java 版资格的账号。启动器不会收集微软密码。
+下载失败可重试或在实例管理中校验修复；启动失败可在启动页查看本次错误日志。
+模组、光影、材质包请按游戏版本与加载器筛选；光影和材质包安装后仍需在游戏内启用。
+
+四、联机
+
+快速联机使用单独下载的 netherNode 组件；本包没有捆绑该第三方程序。
+relay 文件夹是可选的自建公网中继服务，不会随玩家启动器自动运行。
+详细步骤与当前测试边界见同目录的“联机使用说明.txt”。
+异地双机 Minecraft 实测及微软正版授权启动仍待用户验收，请勿将界面显示房间号
+或 Java 进程创建视作联机或游戏启动已成功。
+
+项目源码与更新记录：
+https://github.com/TakanashiHoshino15/TakanashiHoshinoLauncher--Mc-launcher

@@ -8,6 +8,7 @@ buildcheck/
 /启动器/
 /THL/
 /源代码/
+/发行包/
 /*.zip
 /*.docx
 /.vs/

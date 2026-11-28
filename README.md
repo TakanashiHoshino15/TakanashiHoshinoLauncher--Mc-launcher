@@ -4,6 +4,12 @@ THL 延续“基础开发版”的 C#/.NET 10 本地服务与 HTML/CSS/JavaScrip
 
 GitHub 仓库保存 `src/` 源码、`scripts/` 发布脚本和 `docs/` 说明；`启动器发行版/`、游戏文件及本机账户状态只保存在本机。新克隆仓库没有预编译 EXE：先安装 .NET 10 SDK 与 WebView2 Runtime，再按下文从源码运行；需要桌面发行版时运行 `scripts/发布启动器.ps1`（脚本默认使用 `E:\.minecraft`，也可传入 `-GameRoot` 和 `-Destination`）。
 
+## 下载 Windows 发行版
+
+[下载 THL 0.6.6 Windows x64 完整压缩包](https://github.com/TakanashiHoshino15/TakanashiHoshinoLauncher--Mc-launcher/releases/download/v0.6.6/THL-0.6.6-win-x64.zip)。这是可运行程序及其依赖文件夹，和 GitHub 自动生成的“Source code”压缩包不同。请完整解压后阅读包内的 `使用说明.txt`；仓库目前为私有时，仅有访问权限的人可以下载，改为公开后访客即可下载。
+
+压缩包 SHA256：`C78074921F4EE07C0FAF877259463B0D4018BBAB41B467E93B8A0750778D0F97`。今后从源码制作不带本机账号数据的压缩包，可运行 `pwsh -File .\scripts\打包公开发行版.ps1 -Version 0.6.6`，并在发布新版本时修改版本号。
+
 ## 运行
 
 在 `E:\THL` 双击 `启动THL.bat`，会打开 `启动器发行版` 中的 Windows 桌面窗口。`启动THL网页预览.bat` 供开发时检查网页界面。也可以在源码目录运行本地服务：
