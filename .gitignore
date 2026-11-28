@@ -9,6 +9,7 @@ buildcheck/
 /THL/
 /源代码/
 /发行包/
+/launcher-config.json
 /*.zip
 /*.docx
 /.vs/

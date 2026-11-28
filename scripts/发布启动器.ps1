@@ -1,6 +1,6 @@
 ﻿param(
-    [string]$Destination = 'E:\THL\启动器发行版',
-    [string]$GameRoot = 'E:\.minecraft'
+    [string]$Destination = (Join-Path (Split-Path -Parent $PSScriptRoot) '启动器发行版'),
+    [string]$GameRoot = ''
 )
 $ErrorActionPreference = 'Stop'
 $projectDirectory = Split-Path -Parent $PSScriptRoot
@@ -11,10 +11,10 @@ function Test-FullyQualifiedWindowsPath([string]$Value) {
     return $Value -match '^[A-Za-z]:[\\/]' -or $Value -match '^\\\\[^\\]+\\[^\\]+'
 }
 if (-not (Test-FullyQualifiedWindowsPath $Destination) -or
-    -not (Test-FullyQualifiedWindowsPath $GameRoot)) {
-    throw '发布目录和游戏目录必须是绝对路径。'
+    ($GameRoot -and -not (Test-FullyQualifiedWindowsPath $GameRoot))) {
+    throw '发布目录必须是绝对路径；指定游戏目录时也必须使用绝对路径。'
 }
-if (-not (Test-Path -LiteralPath $GameRoot -PathType Container)) {
+if ($GameRoot -and -not (Test-Path -LiteralPath $GameRoot -PathType Container)) {
     throw "游戏目录不存在：$GameRoot"
 }
 $resolvedDestination = [IO.Path]::GetFullPath($Destination)
@@ -62,8 +62,8 @@ if (Test-Path -LiteralPath $sourcePins) {
     }
 }
 $configurationPath = Join-Path $Destination 'launcher-config.json'
-if (-not (Test-Path -LiteralPath $configurationPath)) {
-    @{ gameRoot = [IO.Path]::GetFullPath($GameRoot) } | ConvertTo-Json |
+if ($GameRoot -and -not (Test-Path -LiteralPath $configurationPath)) {
+    @{ mode = 'manual'; gameRoot = [IO.Path]::GetFullPath($GameRoot) } | ConvertTo-Json |
         Set-Content -LiteralPath $configurationPath -Encoding utf8
 }
 Copy-Item -LiteralPath (Join-Path $projectDirectory 'docs\发布版使用说明.txt') `

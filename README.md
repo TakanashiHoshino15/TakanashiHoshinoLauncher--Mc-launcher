@@ -1,14 +1,14 @@
-# Takanashi Hoshino Launcher · Minecraft Java 启动器（开发版 0.6.6）
+# Takanashi Hoshino Launcher · Minecraft Java 启动器（开发版 0.6.7）
 
 THL 延续“基础开发版”的 C#/.NET 10 本地服务与 HTML/CSS/JavaScript 界面。界面只访问本机 127.0.0.1:32147；下载、文件校验、账号验证和启动参数都在 C# 服务中执行。参考图仅用于信息层级，布局与玻璃视觉为本项目实现。
 
-GitHub 仓库保存 `src/` 源码、`scripts/` 发布脚本和 `docs/` 说明；`启动器发行版/`、游戏文件及本机账户状态只保存在本机。新克隆仓库没有预编译 EXE：先安装 .NET 10 SDK 与 WebView2 Runtime，再按下文从源码运行；需要桌面发行版时运行 `scripts/发布启动器.ps1`（脚本默认使用 `E:\.minecraft`，也可传入 `-GameRoot` 和 `-Destination`）。
+GitHub 仓库保存 `src/` 源码、`scripts/` 发布脚本和 `docs/` 说明；`启动器发行版/`、游戏文件及本机账户状态只保存在本机。新克隆仓库没有预编译 EXE：先安装 .NET 10 SDK 与 WebView2 Runtime，再按下文从源码运行；需要桌面发行版时运行 `scripts/发布启动器.ps1`。默认游戏目录是启动器所在磁盘根目录的 `.minecraft`，可用 `-GameRoot` 指定已有目录、用 `-Destination` 指定发行位置。
 
 ## 下载 Windows 发行版
 
-[下载 THL 0.6.6 Windows x64 完整压缩包](https://github.com/TakanashiHoshino15/TakanashiHoshinoLauncher--Mc-launcher/releases/download/v0.6.6/THL-0.6.6-win-x64.zip)。这是可运行程序及其依赖文件夹，和 GitHub 自动生成的“Source code”压缩包不同。请完整解压后阅读包内的 `使用说明.txt`；仓库目前为私有时，仅有访问权限的人可以下载，改为公开后访客即可下载。
+[下载 THL 0.6.7 Windows x64 完整压缩包](https://github.com/TakanashiHoshino15/TakanashiHoshinoLauncher--Mc-launcher/releases/download/v0.6.7/THL-0.6.7-win-x64.zip)。这是可运行程序及其依赖文件夹，和 GitHub 自动生成的“Source code”压缩包不同。请完整解压后阅读包内的 `使用说明.txt`；仓库目前为私有时，仅有访问权限的人可以下载，改为公开后访客即可下载。
 
-压缩包 SHA256：`C78074921F4EE07C0FAF877259463B0D4018BBAB41B467E93B8A0750778D0F97`。今后从源码制作不带本机账号数据的压缩包，可运行 `pwsh -File .\scripts\打包公开发行版.ps1 -Version 0.6.6`，并在发布新版本时修改版本号。
+压缩包 SHA256：`9F4016FCBC1DACA9B5C025E958981B07F731262AF61F0D38D0163CDEDAE167F8`。今后从源码制作不带本机账号数据的压缩包，可运行 `pwsh -File .\scripts\打包公开发行版.ps1 -Version 0.6.7`，并在发布新版本时修改版本号。
 
 ## 运行
 
@@ -18,7 +18,7 @@ GitHub 仓库保存 `src/` 源码、`scripts/` 发布脚本和 `docs/` 说明；
 dotnet run --project .\src\THL.Launcher\THL.Launcher.csproj
 ```
 
-从源码编译需要 .NET 10 SDK；桌面窗口需要 WebView2 Runtime。`E:\THL\启动器发行版\THL.Desktop.exe` 是当前发布版入口，旁边的 `service` 文件夹是必需的本地服务，不能只复制单个 EXE。发布版中的 `launcher-config.json` 指向已有的 `E:\.minecraft`；账户、实例列表和设置在发布版的 `service\data`，游戏客户端、依赖、资源、运行时在 `E:\.minecraft`。源码版仍使用 `src\THL.Launcher\data` 保存 THL 自身状态。两个入口不要同时运行，以免使用了另一套实例列表。
+从源码编译需要 .NET 10 SDK；桌面窗口需要 WebView2 Runtime。`E:\THL\启动器发行版\THL.Desktop.exe` 是当前发布版入口，旁边的 `service` 文件夹是必需的本地服务，不能只复制单个 EXE。默认在 EXE 所在磁盘根目录创建 `.minecraft`；设置页可导入已有的 `.minecraft`，保存后重启才会切换。账户、实例列表和设置在发布版的 `service\data`，游戏客户端、依赖、资源、运行时在所选游戏目录。源码版仍使用 `src\THL.Launcher\data` 保存 THL 自身状态。两个入口不要同时运行，以免使用了另一套实例列表。
 
 首次安装游戏需下载数百 MB，页面可查看每阶段进度；关闭桌面窗口不会中断仍在运行的本地服务下载，关闭服务会中断任务，重启后可点“重试安装”恢复并重新校验。
 
@@ -110,6 +110,13 @@ dotnet run --project .\src\THL.Launcher\THL.Launcher.csproj
 - “联机”新增可选的 netherNode 快速模式。首次使用由用户点击下载，THL 从该项目 [官方 GitHub 发布页](https://github.com/TechPsychotic/netherNode/releases)获取 v1.2.3 Windows x64 包，验证发布包与程序的 SHA256，将原程序作为独立进程运行；发布包不包含该 GPL-3.0 程序。若 GitHub 下载超时，可从页面提供的官方链接手动下载相同 ZIP，再在页面导入，仍须通过同样的 SHA256 校验。房主仍须用 THL 启动实例并开放 LAN，THL 核对日志端口和 Java 进程后才分享；好友凭加入代码请求，房主逐次允许或拒绝。该模式尚未自动比对双方版本与模组，也未在不同网络完成 Minecraft 实机验收。“THL 自建中继”原有房间号、独立邀请密钥和兼容性检查继续保留。
 - 本阶段 `THL.Launcher`、`THL.Desktop`、`THL.Relay` Release 编译均为 0 警告、0 错误，`app.js`、`rooms.js` 语法检查通过。发行版桌面窗口已实际打开并显示 0.6.6 启动页；Fabric 1.21.1 的 Iris 1.8.8 与 Sodium 0.8.13 冲突实例实测出现启动进度、自动错误弹窗、可复制的中文日志，且 Java 错误窗口尚未关闭时任务已标记失败。在线下载 netherNode 在当前网络超时；固定 SHA-256 的官方 ZIP 经本地导入成功，错误文件被拒绝，未开放局域网时建房被拒绝，无效加入代码未生成虚假地址。第三方真实跨网络 Minecraft 联机仍待两台设备验收；测试安装的第三方程序已从发行目录清理，发行包保留可按需安装入口。
 
+## 0.6.7 游戏目录选择（2026-11-28）
+
+- 设置页新增“自动创建（默认）”和“使用已有目录”。自动模式把 `.minecraft` 放在启动器所在磁盘根目录，例如 EXE 在 E 盘就使用 `E:\.minecraft`；导入模式要求选择已经存在、名称为 `.minecraft` 的文件夹。桌面版提供 Windows 原生文件夹选择器，网页预览可输入绝对路径。选择保存在 EXE 旁的 `launcher-config.json`，重启后才生效，避免正在运行的下载任务跨目录写入。
+- 各游戏目录的实例列表分开保存；切回旧目录仍能看到原有实例。导入已有目录时只识别客户端 JAR 与元数据 SHA1 一致的原版版本，先标记“待校验”，点击“重试安装”补齐并校验官方依赖后才可启动。其他启动器已有的 Fabric/Forge/Quilt/NeoForge 继承型 profile 暂不自动导入，需在 THL 中重新安装对应加载器。目录文件不会被移动或删除。
+- 目录丢失时，桌面版会询问是否恢复自动目录。切换目录若旧服务仍有安装任务，重新打开启动器会等待任务完成；手动点击“立即重启启动器”时会先提示中断风险。旧版仅含 `gameRoot` 的配置仍可读取。
+- 后端和桌面端 Release 编译 0 警告、0 错误，`app.js` 语法检查通过。隔离测试覆盖自动路径、旧配置、手动路径校验、实例隔离、原版发现与继承型 profile 跳过；本机发布版 HTTP 接口返回 0.6.7、`automatic` 和 `E:\.minecraft`。桌面窗口实际显示了新游戏目录设置页；原生文件夹选择器的点击验收在本轮桌面交互中止后未继续。Windows ZIP 检查了 37 个条目，未发现账号数据、调试文件和写死路径配置，三个 EXE 与说明文件的压缩内容哈希均与构建输出相同。
+
 ## 微软登录配置
 
 1. 在 [Microsoft Entra 应用注册](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app)为 THL 注册个人微软账号可用的公共客户端应用，并启用设备码所需的公共客户端流程。
@@ -123,7 +130,7 @@ dotnet run --project .\src\THL.Launcher\THL.Launcher.csproj
 1. `src/THL.Desktop/Program.cs`：桌面窗口、WebView2 与发布包服务进程。学习 WinForms、ProcessStartInfo 和 async/await。
 2. `src/THL.Launcher/wwwroot/index.html`、`styles.css`、`app.js`：导航、页面、进度、表单和 HTTP 请求。学习 DOM、CSS 动画、Promise 与 fetch。
 3. `src/THL.Launcher/Program.cs`：本机路由、依赖注入和跨站请求保护。学习 ASP.NET Core Minimal API、HTTP 状态码与中间件。
-4. `Services/GamePaths.cs`、`VersionService.cs`、`DownloadService.cs`、`MetadataPinStore.cs`、`MinecraftLibraryResolver.cs`：共享目录、官方清单、异步下载、SHA1、原生库和 Java。学习 JSON、文件流、并发控制与异常处理。
+4. `Services/GamePaths.cs`、`GameDirectoryService.cs`、`VersionService.cs`、`DownloadService.cs`、`MetadataPinStore.cs`、`MinecraftLibraryResolver.cs`：游戏目录选择、官方清单、异步下载、SHA1、原生库和 Java。学习 JSON、文件流、并发控制与异常处理。
 5. `Services/FabricService.cs`、`QuiltService.cs`、`ForgeFamilyService.cs`、`LoaderCatalogService.cs`：官方目录、profile、Maven 坐标、库校验、安装器进程和实例状态。学习 HTTP/JSON、SHA1、Process 与原子写入。
 6. `Services/MicrosoftAuthService.cs`、`LaunchService.cs`、`LauncherSettingsService.cs`：设备码、资格验证、令牌保护、启动参数、内存和进程监控。学习 OAuth、数据保护、ProcessStartInfo 和记录类型。
 7. `Services/LocalSkinService.cs`、`InstanceContentService.cs`、`ResourceService.cs`、`ResourceInstaller.cs`、`ModpackInstaller.cs`、`ModpackInstallCoordinator.cs`：PNG、实例资源清单、Modrinth 搜索、依赖图、ZIP 与整合包后台流程。学习二进制格式、目录枚举、递归、集合、哈希、任务状态和失败恢复。

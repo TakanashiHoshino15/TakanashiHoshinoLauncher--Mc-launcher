@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '0.6.6',
+    [string]$Version = '0.6.7',
     [string]$OutputDirectory = (Join-Path (Split-Path -Parent $PSScriptRoot) '发行包')
 )
 

@@ -43,7 +43,8 @@ const watchedLaunchJobs = new Set(), shownLaunchErrors = new Set();
 // 因此准备阶段显示不定量进度；进程创建成功才填满进度条，绝不靠定时器伪造百分比。
 let launchProgress = null, launchProgressTimer = null;
 let settings = {memoryMb:2048, windowWidth:1280, windowHeight:720,
-  theme:'blue', gameRoot:'E:\\.minecraft'};
+  theme:'blue'};
+let gameDirectory = {mode:'automatic', gameRoot:'', automaticRoot:'', selectedRoot:'', restartRequired:false};
 let skinInfo = null, avatarDataUrl = '';
 let pendingLoaders = {};
 try { pendingLoaders = JSON.parse(localStorage.getItem('thl-pending-loaders') || '{}'); }
@@ -233,10 +234,30 @@ function render() {
       <label class="field-label">游戏窗口高度<input class="input" type="number" name="windowHeight" min="480" max="2160"
       value="${Number(settings.windowHeight) || 720}" required></label>
       <button class="btn primary">保存设置</button></form>
-      <div class="settings-row"><strong>游戏目录</strong><span id="settings-root">${escapeHtml(settings.gameRoot)}</span></div>
       <div class="settings-row"><strong>Java</strong><span>根据游戏版本自动安装和选择</span></div>
-      <div class="settings-row"><strong>文件修复</strong><button class="link" data-go="versions">前往版本下载 →</button></div></section>`;
+      <div class="settings-row"><strong>文件修复</strong><button class="link" data-go="versions">前往版本下载 →</button></div></section>
+      <section class="card glass settings-card game-directory-card"><h2>游戏目录</h2>
+      <p class="quiet-note">选择游戏下载与启动所用的 .minecraft 文件夹。</p>
+      <form id="game-directory-form" class="game-directory-form">
+        <label class="game-directory-option"><input type="radio" name="mode" value="automatic" checked>
+          <span><strong>自动创建（默认）</strong><small>在启动器所在磁盘的根目录生成 .minecraft</small>
+          <em id="automatic-root">正在读取路径…</em></span></label>
+        <label class="game-directory-option"><input type="radio" name="mode" value="manual">
+          <span><strong>使用已有目录</strong><small>导入电脑上现有的 .minecraft 文件夹</small></span></label>
+        <div id="game-directory-manual" class="game-directory-manual" hidden>
+          <label class="field-label">已有 .minecraft 文件夹的绝对路径
+            <span class="game-directory-picker"><input class="input" type="text" name="gameRoot"
+              placeholder="例如 D:\\.minecraft" autocomplete="off" spellcheck="false">
+              <button class="btn secondary" type="button" id="pick-game-root">浏览文件夹</button></span></label>
+          <p class="quiet-note">请选择 .minecraft 文件夹本身；现有游戏文件不会被移动或删除。</p>
+        </div>
+        <button class="btn primary" type="submit">保存游戏目录</button>
+      </form>
+      <div class="settings-row"><strong>当前使用</strong><span id="game-directory-current">正在读取…</span></div>
+      <div id="game-directory-restart" class="notice game-directory-restart" hidden></div>
+      </section>`;
     bindSettings();
+    bindGameDirectory();
   }
   page.querySelectorAll('[data-go]').forEach(button =>
     button.addEventListener('click', () => go(button.dataset.go)));
@@ -1292,6 +1313,74 @@ function bindSettings() {
   });
 }
 
+// 游戏文件的真实路径由服务端管理：此处只传“自动/手动”的选择。
+// 手动导入使用已有 .minecraft 目录，不上传其全部文件；WebView2 的原生选取器只返回路径。
+// 学习重点：表单 radio、fetch/await 与桌面宿主的 postMessage 消息。
+function drawGameDirectory() {
+  const form = $('#game-directory-form');
+  if (!form) return;
+  const mode = gameDirectory.mode === 'manual' ? 'manual' : 'automatic';
+  form.elements.mode.value = mode;
+  form.elements.gameRoot.value = mode === 'manual' ? (gameDirectory.selectedRoot || '') : '';
+  $('#automatic-root').textContent = gameDirectory.automaticRoot || '正在读取路径…';
+  $('#game-directory-current').textContent = gameDirectory.gameRoot || '尚未确定';
+  const manual = $('#game-directory-manual');
+  manual.hidden = mode !== 'manual';
+  form.elements.gameRoot.required = mode === 'manual';
+
+  const notice = $('#game-directory-restart');
+  notice.hidden = !gameDirectory.restartRequired;
+  if (!gameDirectory.restartRequired) { notice.replaceChildren(); return; }
+  const target = escapeHtml(gameDirectory.selectedRoot || gameDirectory.automaticRoot || '所选目录');
+  const canRestart = Boolean(window.chrome?.webview?.postMessage);
+  notice.innerHTML = `<strong>目录已保存，重启后使用：${target}</strong><br>
+    ${canRestart ? '重启会中断正在进行的下载，请先确认任务状态。' :
+      '请关闭启动器和 THL.Launcher 本地服务，再重新打开启动器。'}
+    ${canRestart ? '<button class="btn secondary game-directory-restart-button" type="button">立即重启启动器</button>' : ''}`;
+  notice.querySelector('button')?.addEventListener('click', () =>
+    window.chrome.webview.postMessage({type:'thl.restartForGameRoot'}));
+}
+async function loadGameDirectory() {
+  try {
+    gameDirectory = await api('/game-directory');
+    drawGameDirectory();
+  } catch (error) {
+    const current = $('#game-directory-current');
+    if (current) current.textContent = '目录读取失败';
+    toast(error.message);
+  }
+}
+function bindGameDirectory() {
+  const form = $('#game-directory-form');
+  form.querySelectorAll('input[name="mode"]').forEach(input =>
+    input.addEventListener('change', () => {
+      const manual = form.elements.mode.value === 'manual';
+      $('#game-directory-manual').hidden = !manual;
+      form.elements.gameRoot.required = manual;
+    }));
+  $('#pick-game-root').addEventListener('click', () => {
+    if (!window.chrome?.webview?.postMessage) {
+      toast('网页预览请直接填写路径；桌面启动器可浏览选择文件夹。');
+      return;
+    }
+    window.chrome.webview.postMessage({type:'thl.pickGameRoot'});
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const mode = form.elements.mode.value;
+      const next = mode === 'manual' ? {mode, gameRoot:form.elements.gameRoot.value.trim()} : {mode};
+      gameDirectory = await api('/game-directory', {method:'PUT', body:JSON.stringify(next)});
+      drawGameDirectory();
+      toast(gameDirectory.restartRequired ? '游戏目录已保存，请重启启动器后使用。' : '游戏目录已保存。');
+    } catch (error) { toast(error.message); }
+    finally { button.disabled = false; }
+  });
+  loadGameDirectory();
+}
+
 // Windows 的原生 select 展开列表无法沿用启动器主题。这里在 select 旁边放一个
 // 可操作的按钮和列表，原 select 继续保存真实值，供原有表单与 change 事件读取。
 // MutationObserver 属于 DOM 观察 API：页面和对话框以后动态生成 select 时也会自动增强。
@@ -1515,6 +1604,15 @@ if (window.chrome?.webview?.postMessage) {
   closeLauncherButton.hidden = false;
   closeLauncherButton.addEventListener('click', () =>
     window.chrome.webview.postMessage({type:'thl.close'}));
+  window.chrome.webview.addEventListener('message', event => {
+    if (event.data?.type !== 'thl.gameRootPicked' || typeof event.data.path !== 'string') return;
+    const form = $('#game-directory-form');
+    if (!form) return;
+    form.querySelector('input[name="mode"][value="manual"]').checked = true;
+    form.elements.gameRoot.value = event.data.path;
+    $('#game-directory-manual').hidden = false;
+    form.elements.gameRoot.required = true;
+  });
 }
 
 nav();

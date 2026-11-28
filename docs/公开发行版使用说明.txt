@@ -1,4 +1,4 @@
-Takanashi Hoshino Launcher（THL）0.6.6 开发版 · Windows x64
+Takanashi Hoshino Launcher（THL）0.6.7 开发版 · Windows x64
 
 一、解压与启动
 
@@ -9,15 +9,22 @@ Takanashi Hoshino Launcher（THL）0.6.6 开发版 · Windows x64
 
 二、游戏文件与本机数据
 
-默认情况下，游戏、依赖、资源和 Java 运行环境存放在 THL 文件夹的同级目录
-“.minecraft”中。例如 D:\Games\THL\THL.Desktop.exe 对应 D:\Games\.minecraft。
-如需使用已有的 .minecraft，可在 THL.Desktop.exe 旁创建 launcher-config.json：
+默认情况下，THL 会在启动器所在磁盘的根目录自动创建 .minecraft，下载的游戏、
+依赖、资源和 Java 运行环境都放在那里。例如 D:\Games\THL\THL.Desktop.exe
+默认对应 D:\.minecraft；E 盘启动器默认对应 E:\.minecraft。
+也可以在“设置 → 游戏目录”选择“使用已有目录”，浏览导入电脑上已有的
+.minecraft 文件夹。保存后点击“立即重启启动器”，新目录才会生效。
+如需手工配置，可在 THL.Desktop.exe 旁创建 launcher-config.json：
 
 {
-  "gameRoot": "D:\\Games\\.minecraft"
+  "mode": "manual",
+  "gameRoot": "D:\\.minecraft"
 }
 
-将示例路径改成你电脑上的绝对路径；JSON 中的反斜杠须写成两个。
+将示例路径改成你电脑上现有的 .minecraft 绝对路径；JSON 中的反斜杠须写成两个。
+切换目录不会移动或删除原目录文件。导入目录中的原版客户端经文件检查后会显示为
+“待校验”；点击对应版本的“重试安装”补齐并校验依赖后才能启动。其他启动器创建的
+Fabric、Forge 等加载器版本暂不自动识别，需要在 THL 中重新安装对应加载器。
 THL 自身的账户、实例列表、设置、安装任务与日志保存在 service\data。
 升级时请先退出启动器并备份 service\data，再用新版程序文件替换旧版。
 不要把 service\data 上传到公开仓库或发给别人，其中可能有账号授权状态。

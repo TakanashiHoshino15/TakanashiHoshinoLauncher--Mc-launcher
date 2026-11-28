@@ -14,7 +14,7 @@ builder.Services.AddHttpClient("upstream", client =>
 {
     // 客户端 JAR 与 Java 运行时单个文件可达数十 MB；45 秒会误报下载失败。
     client.Timeout = TimeSpan.FromMinutes(10);
-    client.DefaultRequestHeaders.UserAgent.ParseAdd("THL-Launcher/0.6.6 (local desktop client)");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("THL-Launcher/0.6.7 (local desktop client)");
 });
 builder.Services.AddHttpClient("relay", client =>
 {
@@ -23,6 +23,7 @@ builder.Services.AddHttpClient("relay", client =>
 });
 builder.Services.AddSingleton<AppStore>();
 builder.Services.AddSingleton<GamePaths>();
+builder.Services.AddSingleton<GameDirectoryService>();
 builder.Services.AddSingleton<LauncherSettingsService>();
 builder.Services.AddSingleton<InstanceContentService>();
 builder.Services.AddSingleton<LocalSkinService>();
@@ -72,7 +73,7 @@ app.Use(async (context, next) =>
 // 桌面 EXE 用 serviceRoot/gameRoot 确认它连接的是同一份发布包，避免端口被
 // 另一份 THL 占用时悄悄打开错误的实例列表。学习重点：HTTP 健康检查与进程边界。
 app.MapGet("/api/status", (GamePaths paths, IWebHostEnvironment environment) =>
-    Results.Ok(new { name = "THL", version = "0.6.6", phase = "development", online = true,
+    Results.Ok(new { name = "THL", version = "0.6.7", phase = "development", online = true,
         serviceRoot = environment.ContentRootPath, gameRoot = paths.Root }));
 app.MapGet("/api/settings", (LauncherSettingsService settings) => Results.Ok(settings.Read()));
 app.MapPut("/api/settings", (UpdateLauncherSettings input, LauncherSettingsService settings) =>
@@ -80,6 +81,18 @@ app.MapPut("/api/settings", (UpdateLauncherSettings input, LauncherSettingsServi
     try { return Results.Ok(settings.Save(input)); }
     catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
     catch (InvalidDataException ex) { return Results.BadRequest(new { error = ex.Message }); }
+});
+// 游戏路径的更改写入 EXE 旁配置，下次重启才生效。下载任务保持使用当前 GamePaths，
+// 避免运行中的任务跨越两个磁盘；页面会根据 restartRequired 提示重启。
+app.MapGet("/api/game-directory", (GameDirectoryService directory) =>
+    Results.Ok(directory.Read()));
+app.MapPut("/api/game-directory", (UpdateGameDirectory input, GameDirectoryService directory) =>
+{
+    try { return Results.Ok(directory.Save(input)); }
+    catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+    catch (InvalidDataException ex) { return Results.BadRequest(new { error = ex.Message }); }
+    catch (DirectoryNotFoundException ex) { return Results.BadRequest(new { error = ex.Message }); }
+    catch (UnauthorizedAccessException ex) { return Results.BadRequest(new { error = ex.Message }); }
 });
 app.MapGet("/api/skins/local", (LocalSkinService skins) =>
     skins.Read() is { } skin ? Results.Ok(skin) : Results.NotFound());
