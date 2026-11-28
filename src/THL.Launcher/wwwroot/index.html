@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="blue">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#d9eafa" />
+  <title>Takanashi Hoshino Launcher</title>
+  <script>
+    // 样式加载前先恢复上次主题；首次安装没有缓存时，html 的牛奶蓝默认色直接生效。
+    // 服务端设置稍后由 app.js 读取并覆盖此临时值。
+    try {
+      const theme = localStorage.getItem('thl-theme');
+      if (['glass','blue','pink','yellow','green','purple','orange','hoshino'].includes(theme))
+        document.documentElement.dataset.theme = theme;
+    } catch { }
+  </script>
+  <link rel="icon" type="image/png" href="/assets/thl-icon.png" />
+  <link rel="stylesheet" href="/styles.css?v=0.6.6" />
+  <link rel="stylesheet" href="/rooms.css?v=0.6.6" />
+  <script defer src="/app.js?v=0.6.6"></script>
+  <script defer src="/rooms.js?v=0.6.6"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="grain"></div>
+  <div class="shell">
+    <aside class="sidebar glass">
+      <div class="brand"><img class="brand-logo" src="/assets/thl-icon.png" alt="THL 粉色苦力怕图标"><div><strong>THL</strong><small>JAVA LAUNCHER</small></div></div>
+      <div class="nav-caption">工作台</div>
+      <nav id="nav" aria-label="主导航"></nav>
+      <div class="sidebar-bottom"><span class="status-dot" id="service-dot"></span><span id="service-status">正在连接本地服务</span><small>开发版 · 0.6.6</small></div>
+    </aside>
+    <main class="main">
+      <div id="page" class="page"></div>
+    </main>
+  </div>
+  <button id="close-launcher" class="exit-launcher" type="button" hidden aria-label="关闭启动器" title="关闭启动器">关闭启动器</button>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

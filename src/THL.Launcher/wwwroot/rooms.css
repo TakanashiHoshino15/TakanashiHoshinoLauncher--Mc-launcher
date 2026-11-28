@@ -1,0 +1,49 @@
+.room-state { margin-bottom: 16px; padding: 17px 20px; border: 1px solid var(--stroke); border-radius: 16px; background: var(--glass); color: var(--muted); }
+.room-state.connected { background: var(--glass-strong); }
+.room-state-heading { display: flex; align-items: center; gap: 9px; color: var(--ink); font-size: 14px; }
+.room-state-heading .status-dot { margin: 0; flex: none; }
+.room-state p { margin: 9px 0 0; font-size: 12px; line-height: 1.6; }
+.room-state .btn { margin-top: 16px; }
+.room-credential { display: flex; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid var(--stroke); font-size: 12px; }
+.room-credential:first-of-type { margin-top: 15px; }
+.room-credential span { width: 88px; flex: none; color: var(--quiet); }
+.room-credential code { min-width: 0; flex: 1; color: var(--ink); font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+.room-credential .link { flex: none; }
+.room-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.room-card h2, .room-config h2 { margin: 0; font-size: 16px; }
+.room-card .quiet-note, .room-config .quiet-note { margin-top: 9px; }
+.room-form { display: grid; gap: 14px; margin-top: 18px; }
+.room-form .btn { justify-self: start; }
+.room-config { margin-top: 14px; }
+.room-config > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; color: var(--ink); font-weight: 650; list-style: none; }
+.room-config > summary::-webkit-details-marker, .room-port-override > summary::-webkit-details-marker { display: none; }
+.room-config > summary::after { content: '⌄'; color: var(--muted); font-size: 20px; line-height: 1; transition: transform 180ms ease; }
+.room-config[open] > summary::after { transform: rotate(180deg); }
+.room-config > summary:focus-visible, .room-port-override > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 5px; }
+.room-port-override { margin-top: 1px; }
+.room-port-override > summary { display: inline-block; cursor: pointer; color: var(--muted); font-size: 12px; list-style: none; }
+.room-port-override > summary:hover { color: var(--ink); }
+.room-port-override > summary::after { content: '⌄'; margin-left: 6px; }
+.room-port-override[open] > summary::after { content: '⌃'; }
+.room-port-override > .field-label { display: grid; margin-top: 10px; }
+.room-config-form { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; align-items: end; gap: 10px; margin-top: 16px; }
+.room-config-form .btn { white-space: nowrap; }
+.room-clear-key { margin-top: 10px; font-size: 11px; }
+.room-mode-switch { width: fit-content; max-width: 100%; margin-bottom: 18px; }
+.room-panel[hidden], .nethernode-install[hidden] { display: none !important; }
+.nethernode-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.nethernode-heading h2 { margin: 0; font-size: 17px; }
+.nethernode-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.nethernode-heading .link { flex: none; }
+.nethernode-install { margin-bottom: 14px; }
+.nethernode-install p { margin: 0 0 13px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.nethernode-file-form { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.nethernode-file-form p { flex-basis: 100%; margin: 0; }
+.nethernode-file-form .input { flex: 1 1 210px; min-width: 0; font-size: 12px; }
+.nethernode-file-form .btn { flex: none; }
+.nethernode-note { margin: 14px 2px 0; }
+.room-approval { margin-top: 15px; padding: 12px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--glass-strong); }
+.room-approval p { margin: 0 0 10px; color: var(--ink); }
+.room-approval .btn { margin: 0 8px 0 0; }
+@media(max-width: 1000px) { .room-config-form { grid-template-columns: 1fr 1fr; }.room-config-form .btn { justify-self: start; } }
+@media(max-width: 800px) { .room-grid { grid-template-columns: 1fr; }.room-config-form { grid-template-columns: 1fr; }.nethernode-heading { align-items: flex-start; flex-direction: column; } }

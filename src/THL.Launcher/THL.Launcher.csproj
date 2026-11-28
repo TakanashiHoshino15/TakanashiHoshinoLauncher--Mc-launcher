@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <!-- 游戏文件在共享 .minecraft；发布包只带 THL 的账户/实例/设置状态。 -->
+  <ItemGroup>
+    <Content Update="data\**\*"
+             CopyToPublishDirectory="Never" />
+  </ItemGroup>
+</Project>
